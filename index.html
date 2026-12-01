@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>G1003: Marimba Clepsydra</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Gameplay HUD -->
+    <header id="hud" class="hud hidden" aria-label="Game HUD">
+      <div class="hud-group hud-left">
+        <div class="hud-stat">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value">01</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">TIME</span>
+          <span id="hud-time" class="hud-value hud-time">75s</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div id="hud-tide-pill" class="tide-pill tide-ebb">
+          <span class="hud-label">TIDE</span>
+          <span id="hud-tide" class="tide-value">EBB &rarr;</span>
+          <span id="hud-tide-timer" class="tide-timer">10.0s</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">VESSELS MATCHED</span>
+          <span id="hud-matched" class="hud-value">0/2</span>
+        </div>
+        <div id="hud-hazard-pill" class="hazard-pill hazard-clear">
+          <span class="hud-label">DAMPENER</span>
+          <span id="hud-hazard" class="hazard-value">CLEAR</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="beat-widget" aria-label="Rhythm beat indicator">
+          <span class="hud-label">BEAT</span>
+          <div class="beat-dots" id="beat-dots">
+            <span class="beat-dot" data-beat="0"></span>
+            <span class="beat-dot" data-beat="1"></span>
+            <span class="beat-dot" data-beat="2"></span>
+            <span class="beat-dot" data-beat="3"></span>
+          </div>
+          <span id="beat-phase-label" class="beat-phase">ON</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute-hud" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">
+            <span id="mute-icon-hud">🔊</span>
+          </button>
+          <button id="btn-restart-hud" class="icon-btn" type="button" title="Restart Level (R)" aria-label="Restart Level">
+            &#8635;
+          </button>
+          <button id="btn-pause-hud" class="icon-btn btn-pause" type="button" title="Pause (P / Esc)" aria-label="Pause Game">
+            &#10074;&#10074;
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Vessel Status Strip (compact live target vs actual readout) -->
+    <div id="vessel-strip" class="vessel-strip hidden" aria-label="Vessel Levels"></div>
+
+    <!-- Main Canvas Stage -->
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="1200" height="680"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <section id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
+        <div class="menu-card">
+          <div class="menu-badge">G1003 &bull; METER-DRIVEN ARCADE PUZZLE</div>
+          <h1 class="game-title">MARIMBA CLEPSYDRA</h1>
+          <p class="game-subtitle">
+            Strike resonant marimba mallets to open water-clock gates as tides reverse between
+            <strong>EBB</strong> and <strong>FLOOD</strong> — and dodge off-beat acoustic dampeners.
+          </p>
+
+          <div class="menu-level-select">
+            <button id="btn-play-l1" class="btn btn-primary btn-lg" type="button">
+              PLAY CAMPAIGN (LEVEL 1)
+            </button>
+            <button id="btn-play-l2" class="btn btn-accent" type="button">
+              JUMP TO LEVEL 2 (HARD)
+            </button>
+          </div>
+
+          <div class="menu-secondary">
+            <button id="btn-instructions" class="btn btn-secondary" type="button">
+              HOW TO PLAY
+            </button>
+            <button id="btn-sound-settings" class="btn btn-secondary" type="button">
+              SOUND SETTINGS
+            </button>
+          </div>
+
+          <div class="menu-controls-hint">
+            <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Select Mallet</span>
+            <span><kbd>SPACE</kbd> Strike</span>
+            <span><kbd>P</kbd> / <kbd>ESC</kbd> Pause</span>
+            <span><kbd>R</kbd> Restart</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions Overlay -->
+      <section id="screen-instructions" class="overlay-screen" aria-label="Instructions">
+        <div class="menu-card card-wide">
+          <h2>HOW TO PLAY</h2>
+          <div class="instructions-grid">
+            <div class="instr-block">
+              <h3>1. Water Clock Vessels</h3>
+              <p>
+                Each amphitheater holds interconnected water vessels. Match every vessel&rsquo;s water level
+                to its glowing golden <strong>Target Band</strong> and hold equilibrium to lock the stage.
+              </p>
+            </div>
+            <div class="instr-block">
+              <h3>2. EBB &amp; FLOOD Tides</h3>
+              <p>
+                <strong>EBB (&rarr;)</strong> drives water outward from left to right (and drains the outlet).
+                <strong>FLOOD (&larr;)</strong> reverses all gate currents right to left (and feeds the inlet).
+              </p>
+            </div>
+            <div class="instr-block">
+              <h3>3. Marimba Mallets</h3>
+              <p>
+                Select mallet <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> (or click/tap) and press <kbd>SPACE</kbd>
+                (or tap Strike) to open its gate for a timed interval. Striking on the golden beat awards bonus points!
+              </p>
+            </div>
+            <div class="instr-block">
+              <h3>4. Acoustic Dampeners (Level 2)</h3>
+              <p>
+                Patrolling dampeners flash <strong>AMBER WARNING</strong> right before clamping <strong>ACTIVE</strong>
+                on off-beats. Never strike a gate while its dampener is active, or your mallet jams and loses points!
+              </p>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-instr-back" class="btn btn-primary" type="button">BACK TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sound Settings Overlay -->
+      <section id="screen-sound" class="overlay-screen" aria-label="Sound Settings">
+        <div class="menu-card card-narrow">
+          <h2>SOUND SETTINGS</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Master Sound</span>
+              <button id="btn-toggle-mute-menu" class="btn btn-secondary btn-sm" type="button">ENABLED</button>
+            </label>
+            <label class="setting-row" for="slider-volume">
+              <span>Master Volume</span>
+              <input id="slider-volume" type="range" min="0" max="100" value="70" />
+            </label>
+            <label class="setting-row">
+              <span>Rhythm Metronome Tick</span>
+              <button id="btn-toggle-metro" class="btn btn-secondary btn-sm" type="button">ON</button>
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-test-chime" class="btn btn-accent btn-sm" type="button">TEST MARIMBA CHORD</button>
+            <button id="btn-sound-back" class="btn btn-primary" type="button">DONE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="screen-pause" class="overlay-screen" aria-label="Paused">
+        <div class="menu-card card-narrow">
+          <h2>PAUSED</h2>
+          <p id="pause-subtitle" class="game-subtitle">Take a breath between measures.</p>
+          <div class="modal-actions vertical">
+            <button id="btn-resume" class="btn btn-primary" type="button">RESUME (P)</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">RESTART LEVEL (R)</button>
+            <button id="btn-pause-sound" class="btn btn-secondary" type="button">SOUND: ON</button>
+            <button id="btn-pause-menu" class="btn btn-danger-outline" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 1 Complete Overlay -->
+      <section id="screen-level-complete" class="overlay-screen" aria-label="Level Complete">
+        <div class="menu-card card-narrow">
+          <div class="result-badge badge-win">HARMONIC EQUILIBRIUM</div>
+          <h2>LEVEL 1 COMPLETE!</h2>
+          <p id="l1-summary" class="game-subtitle"></p>
+          <div id="l1-stats" class="stats-box"></div>
+          <div class="modal-actions vertical">
+            <button id="btn-next-level" class="btn btn-primary btn-lg" type="button">CONTINUE TO LEVEL 2</button>
+            <button id="btn-l1-retry" class="btn btn-secondary" type="button">RETRY LEVEL 1</button>
+            <button id="btn-l1-menu" class="btn btn-danger-outline" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Victory Overlay -->
+      <section id="screen-victory" class="overlay-screen" aria-label="Final Victory">
+        <div class="menu-card card-narrow">
+          <div class="result-badge badge-win">MASTER OF THE CLEPSYDRA</div>
+          <h2>AMPHITHEATER CLEARED!</h2>
+          <p id="victory-summary" class="game-subtitle"></p>
+          <div id="victory-stats" class="stats-box"></div>
+          <div class="modal-actions vertical">
+            <button id="btn-victory-replay" class="btn btn-primary" type="button">PLAY AGAIN (LEVEL 1)</button>
+            <button id="btn-victory-retry-l2" class="btn btn-secondary" type="button">RETRY LEVEL 2</button>
+            <button id="btn-victory-menu" class="btn btn-danger-outline" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="screen-gameover" class="overlay-screen" aria-label="Game Over">
+        <div class="menu-card card-narrow">
+          <div class="result-badge badge-lose">TIME EXPIRED</div>
+          <h2>CLEPSYDRA DESYNCED</h2>
+          <p id="gameover-reason" class="game-subtitle"></p>
+          <div id="gameover-stats" class="stats-box"></div>
+          <div class="modal-actions vertical">
+            <button id="btn-gameover-retry" class="btn btn-primary btn-lg" type="button">RETRY LEVEL (R)</button>
+            <button id="btn-gameover-menu" class="btn btn-danger-outline" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Touch & Mouse Controls Bar -->
+    <footer id="controls-bar" class="controls-bar hidden" aria-label="Mallet Controls">
+      <div class="mallet-buttons">
+        <button id="btn-mallet-0" class="mallet-btn selected" type="button" data-mallet="0">
+          <span class="mallet-key">1</span>
+          <span class="mallet-name">GATE I</span>
+          <span class="mallet-pitch">C4</span>
+          <span class="mallet-state" id="mallet-state-0">READY</span>
+        </button>
+        <button id="btn-mallet-1" class="mallet-btn" type="button" data-mallet="1">
+          <span class="mallet-key">2</span>
+          <span class="mallet-name">GATE II</span>
+          <span class="mallet-pitch">E4</span>
+          <span class="mallet-state" id="mallet-state-1">READY</span>
+        </button>
+        <button id="btn-mallet-2" class="mallet-btn" type="button" data-mallet="2">
+          <span class="mallet-key">3</span>
+          <span class="mallet-name">GATE III</span>
+          <span class="mallet-pitch">G4</span>
+          <span class="mallet-state" id="mallet-state-2">READY</span>
+        </button>
+      </div>
+      <button id="btn-strike" class="strike-btn" type="button">
+        <span class="strike-title">STRIKE MALLET</span>
+        <span class="strike-sub">SPACE / TAP</span>
+      </button>
+    </footer>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
